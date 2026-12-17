@@ -5,7 +5,6 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-  pages: write
 concurrency: update
 jobs:
   update:
@@ -17,12 +16,9 @@ jobs:
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
       - name: Publish if the list changed
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           git diff --quiet -- index.html && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Update mod list" -- index.html
           git push
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

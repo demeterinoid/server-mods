@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Server mods</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@600&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2320);--ink:light-dark(#14302b,#e6f3ef);--soft:light-dark(#4b6660,#a3c0b9);--line:light-dark(#cfdeda,#28443f);--field:light-dark(#e4f1ed,#15332e);--cu:light-dark(#b04a1c,#f39a6a);--cuink:light-dark(#fff,#2a1006)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pixelify Sans",Rubik,sans-serif;line-height:1.05;margin:0}h2{font-size:30px}h3,p{margin:0}h3{font-size:17px}a{color:var(--cu)}.w{max-width:1100px;margin:auto;padding-inline:16px}
+:focus-visible{outline:3px solid var(--cu);outline-offset:2px}
+header{background:#1d5a50;color:#fff}header .w{padding-top:28px}h1{font-size:clamp(34px,8vw,52px)}header p{margin-top:8px;max-width:56ch}svg{display:block;width:100%;height:110px;margin-top:14px}
+.ask{background:var(--field)}.ask .w{padding-block:24px}.ask p{margin-top:6px;max-width:62ch}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;margin-top:14px;border-radius:6px;background:var(--cu);color:var(--cuink);font-weight:600;text-decoration:none}
+input{font:inherit;font-size:16px;color:inherit;width:100%;min-height:46px;padding:0 12px;margin-top:22px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+section{padding-top:30px}ul{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));column-gap:36px}li{padding:13px 0;border-top:1px solid var(--line)}small{font-size:14px;color:var(--soft)}
+#no{padding-top:20px}footer{padding-block:36px;color:var(--soft)}[hidden]{display:none!important}
+</style></head><body>
+<header><div class="w"><h1>Server mods</h1><p>{{COUNT}} mods on NeoForge 1.21.1.</p></div><svg id="land" viewBox="0 0 120 24" preserveAspectRatio="xMidYMax slice" shape-rendering="crispEdges" aria-hidden="true"></svg></header>
+<div class="ask"><div class="w"><h2>Want another mod?</h2><p>Check the list first, including what was left out. Then say what the mod is, why you want it and who you are. A link helps. It needs to run on NeoForge 1.21.1. Once we have read your request, it shows up under “Waiting for a decision”.</p><a class="btn" href="https://distinct-waste-e8c.notion.site/4392cd93868d81c98f44ddbdd5cce068">Request a mod</a></div></div>
+<main class="w"><input id="q" type="search" placeholder="Search mods" aria-label="Search mods"><p id="no" role="status" hidden>No mod matches that search. You could request it.</p>{{LIST}}</main>
+<script>
+{const $=i=>document.getElementById(i);let r='';for(let x=0;x<120;x++){const h=Math.round(9+5*Math.sin(x/9)+3*Math.sin(x/3.7)),f=Math.round(14+4*Math.sin(x/13+2));
+r+=`<rect x="${x}" y="${24-f}" width="1.1" height="${f}" fill="#34796c"/>`;r+=h>7?`<rect x="${x}" y="${24-h}" width="1.1" height="1" fill="#8fd0a0"/><rect x="${x}" y="${25-h}" width="1.1" height="${h}" fill="#12403a"/>`:`<rect x="${x}" y="17" width="1.1" height="7" fill="#7cc7d8"/>`}
+r+='<path d="M0 10h120v1H0z" fill="#d9733f"/>';for(let x=4;x<120;x+=12)r+=`<path d="M${x} 11h1v13h-1z" fill="#a8501f"/>`;
+r+='<path d="M52 5h8v5h-8zM61 6h7v4h-7zM69 6h7v4h-7zM53 3h2v2h-2z" fill="#f0b27a"/><path d="M57 6h2v2h-2zM63 7h3v1h-3zM71 7h3v1h-3z" fill="#1d5a50"/>';$('land').innerHTML=r;
+$('q').oninput=e=>{const v=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('main section').forEach(s=>{let k=0;s.querySelectorAll('li').forEach(l=>{const h=!l.textContent.toLowerCase().includes(v);l.hidden=h;k+=!h});s.hidden=!k;n+=k});$('no').hidden=!!n};}
+</script></body></html>

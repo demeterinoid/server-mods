@@ -65,6 +65,16 @@ def section(title, items):
 
 def render(mods, requests, template):
     mods = [m for m in mods if m["Mod"]]
+    # The planning list can contain older Maybe rows for mods already tracked
+    # by the server inventory. Prefer the installed/removed record, without
+    # deleting planning notes from Notion.
+    def identity(m):
+        return "".join(c for c in m["Mod"].casefold() if c.isalnum())
+    canonical = {identity(m) for m in mods
+                 if m["Status"] == "In" or m.get("Server mod key")}
+    mods = [m for m in mods if not (
+        m["Status"] == "Maybe" and not m.get("Server mod key")
+        and identity(m) in canonical)]
     known = {m["Mod"].lower() for m in mods} | {m["Link"].rstrip("/") for m in mods if m["Link"]}
     pending = []
     for r in requests:

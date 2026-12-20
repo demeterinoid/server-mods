@@ -3,22 +3,35 @@ on:
   schedule:
     - cron: "2/5 * * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [build.py, template.html, .github/workflows/update.yml]
 permissions:
-  contents: write
-concurrency: update
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
       - run: python3 build.py
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-      - name: Publish if the list changed
-        run: |
-          git diff --quiet -- index.html && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update mod list" -- index.html
-          git push
+      - run: |
+          mkdir -p public
+          cp index.html public/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,8 +1,8 @@
 """Builds index.html from two Notion databases. Needs NOTION_TOKEN."""
 import html, json, os, sys, time, urllib.error, urllib.request
 
-MODS = "4392cd93868d81628149ccaa50578c52"
-REQUESTS = "4392cd93868d817daff9d7f8afd9a461"
+MODS = "4392cd93-868d-81cf-93a3-000b22cc7d82"
+REQUESTS = "4392cd93-868d-81ce-975b-000ba84216fb"
 CATEGORIES = ["Create", "Cities and trade", "Magic", "Dragons and races",
               "Bosses and difficulty", "Dungeons and dimensions", "Cooking and cozy",
               "Terrain and biomes", "Everyday tools", "Smooth gameplay"]
@@ -21,7 +21,7 @@ def value(prop):
 
 def post(url, body, token):
     req = urllib.request.Request(url, json.dumps(body).encode(), {
-        "Authorization": f"Bearer {token}", "Notion-Version": "2022-06-28",
+        "Authorization": f"Bearer {token}", "Notion-Version": "2025-09-03",
         "Content-Type": "application/json"})
     for attempt in range(4):
         try:
@@ -41,7 +41,7 @@ def post(url, body, token):
 def rows(database, token):
     out, body = [], {"page_size": 100}
     while True:
-        d = post(f"https://api.notion.com/v1/databases/{database}/query", body, token)
+        d = post(f"https://api.notion.com/v1/data_sources/{database}/query", body, token)
         out += [{k: value(p) for k, p in r["properties"].items()} for r in d["results"]]
         if not d["has_more"]:
             return out
@@ -94,9 +94,10 @@ def render(mods, requests, template):
 if __name__ == "__main__":
     token = os.environ.get("NOTION_TOKEN", "").strip()
     if not token:
-        print("::notice::NOTION_TOKEN is not set yet, so nothing was updated.")
-        sys.exit(0)
-    page, count = render(rows(MODS, token), rows(REQUESTS, token), open("template.html", encoding="utf-8").read())
+        sys.exit("NOTION_TOKEN is missing; refusing to publish stale data.")
+    mods, requests = rows(MODS, token), rows(REQUESTS, token)
+    print(f"Fetched {len(mods)} mod rows and {len(requests)} request rows")
+    page, count = render(mods, requests, open("template.html", encoding="utf-8").read())
     if count < 10:
         sys.exit(f"Only {count} accepted mods came back. That looks wrong, so the page stays as it was.")
     open("index.html", "w", encoding="utf-8").write(page)
